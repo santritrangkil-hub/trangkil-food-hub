@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Takada Food Hub</title>
+<style>
+:root{--pink:#e11d6a;--pale:#fdf0f5;--ink:#1d1d1f;--muted:#6e6e73;--bg:#f5f5f7;--line:#ececf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#111;color:#fff;padding:14px 22px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:15px}
+header button{background:#2a2a2a;color:#ddd;border:0;padding:8px 14px;border-radius:8px;cursor:pointer}
+main{max-width:1100px;margin:20px auto;padding:0 16px 60px}
+nav{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+nav button{padding:9px 16px;border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;font-size:14px}
+nav button.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+input,select,textarea{padding:8px;border:1px solid var(--line);border-radius:8px;font-size:13px;width:100%}
+.s{width:auto}
+.btn{padding:8px 14px;border:0;border-radius:8px;background:var(--pink);color:#fff;cursor:pointer;font-size:13px;font-weight:600}
+.btn.g{background:#fff;color:var(--pink);border:1px solid var(--pink)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;align-items:end}
+.muted{color:var(--muted);font-size:12px}
+.pill{display:inline-block;padding:2px 8px;border-radius:10px;background:var(--pale);color:var(--pink);font-size:12px;font-weight:600}
+#login{max-width:340px;margin:80px auto}
+.msg{color:#be124f;font-size:13px;min-height:18px}
+.ok{color:#15803d;font-size:13px}
+</style>
+</head>
+<body>
+<header><b>Takada Food Hub · Admin</b><button id="logoutBtn" onclick="logout()" style="display:none">Log keluar</button></header>
+
+<div id="login" class="card">
+  <h3>Log masuk admin</h3>
+  <div class="field"><input type="password" id="pw" placeholder="Kata laluan" onkeydown="if(event.key==='Enter')login()"></div>
+  <p class="msg" id="loginMsg"></p>
+  <button class="btn" style="width:100%" onclick="login()">Log masuk</button>
+</div>
+
+<main id="app" style="display:none">
+  <nav>
+    <button id="t-orders" class="on" onclick="tab('orders')">Pesanan</button>
+    <button id="t-stalls" onclick="tab('stalls')">Gerai</button>
+    <button id="t-products" onclick="tab('products')">Produk</button>
+    <button id="t-ads" onclick="tab('ads')">Iklan</button>
+    <button onclick="reload()" class="g" style="border:1px solid var(--line)">↻ Muat semula</button>
+  </nav>
+  <div id="content"></div>
+</main>
+
+<script>
+let D = {stalls:[], products:[], orders:[], ads:[]};
+let current = 'orders';
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm = c => 'RM ' + (c/100).toFixed(2);
+const SUB = {diterima:'Diterima',sedang_disediakan:'Sedang disediakan',siap:'Siap',diambil:'Diambil',dibatalkan:'Dibatalkan'};
+const SUB_OPTS = s => Object.entries(SUB).map(([k,v]) => `<option value="${k}" ${k===s?'selected':''}>${v}</option>`).join('');
+
+async function api(path, body){
+  const r = await fetch(path, body ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)} : {});
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) { showLogin(); throw new Error('Sesi tamat. Log masuk semula.'); }
+  if (!r.ok) throw new Error(d.error || 'Ralat');
+  return d;
+}
+
+function showLogin(){ $('#login').style.display='block'; $('#app').style.display='none'; $('#logoutBtn').style.display='none'; }
+function showApp(){ $('#login').style.display='none'; $('#app').style.display='block'; $('#logoutBtn').style.display='inline-block'; }
+
+async function login(){
+  $('#loginMsg').textContent = '';
+  try { await api('/api/admin/login', {password: $('#pw').value}); $('#pw').value=''; start(); }
+  catch(e){ $('#loginMsg').textContent = e.message; }
+}
+async function logout(){ await api('/api/admin/login', {logout:true}); showLogin(); }
+
+async function start(){ showApp(); await reload(); }
+async function reload(){
+  try { D = await api('/api/admin/data'); render(); }
+  catch(e){ if (!String(e.message).includes('Sesi')) alert(e.message); }
+}
+function tab(t){
+  current = t;
+  ['orders','stalls','products','ads'].forEach(x => $('#t-'+x).classList.toggle('on', x===t));
+  render();
+}
+function msg(text, ok=true){ const el = $('#flash'); if (el){ el.textContent = text; el.className = ok?'ok':'msg'; } }
+
+function render(){
+  ({orders:renderOrders, stalls:renderStalls, products:renderProducts, ads:renderAds})[current]();
+}
+
+/* ---- ORDERS ---- */
+function renderOrders(){
+  $('#content').innerHTML = `<div class="card"><h3>Pesanan terkini</h3><div id="flash"></div>
+  <table><tr><th>No.</th><th>Pelanggan</th><th>Gerai & status</th><th>Jumlah</th><th>Bayaran</th></tr>
+  ${D.orders.map(o => `<tr>
+    <td><b>${esc(o.order_no)}</b><div class="muted">${new Date(o.created_at).toLocaleString('ms-MY')}</div></td>
+    <td>${esc(o.customer_name)}<div class="muted">${esc(o.customer_phone)}</div></td>
+    <td>${o.subs.map(s => `<div style="margin-bottom:6px">${esc(s.stall)}
+      <select class="s" onchange="subStatus('${s.id}',this.value)">${SUB_OPTS(s.status)}</select>
+      <span class="muted">${rm(s.subtotal_cents)}</span></div>`).join('')}</td>
+    <td>${rm(o.total_cents)}</td>
+    <td><select class="s" onchange="payStatus('${o.id}',this.value)">
+      ${['unpaid','paid','failed','refunded'].map(p => `<option ${p===o.payment_status?'selected':''} value="${p}">${p}</option>`).join('')}</select>
+      <div class="muted">${o.payment_method==='counter'?'Kaunter':'Online'}</div></td>
+  </tr>`).join('') || `<tr><td colspan="5" class="muted">Tiada pesanan lagi.</td></tr>`}
+  </table></div>`;
+}
+async function subStatus(id, status){ try { await api('/api/admin/save', {action:'sub_status', id, status}); msg('Status dikemas kini'); } catch(e){ alert(e.message); } }
+async function payStatus(id, status){ try { await api('/api/admin/save', {action:'payment_status', id, status}); msg('Bayaran dikemas kini'); } catch(e){ alert(e.message); } }
+
+/* ---- STALLS ---- */
+function renderStalls(){
+  $('#content').innerHTML = `<div class="card"><h3>Gerai</h3><div id="flash"></div>
+  <table><tr><th>Nama</th><th>Penerangan</th><th>Telefon</th><th>Waktu buka</th><th>Gambar (URL)</th><th>Aktif</th><th></th></tr>
+  ${D.stalls.map(s => `<tr>
+    <td><input id="s-name-${s.id}" value="${esc(s.name)}"></td>
+    <td><input id="s-desc-${s.id}" value="${esc(s.description)}"></td>
+    <td><input id="s-phone-${s.id}" value="${esc(s.contact_phone)}"></td>
+    <td><input id="s-hours-${s.id}" value="${esc(s.opening_hours)}"></td>
+    <td><input id="s-img-${s.id}" value="${esc(s.image_url)}"></td>
+    <td><input type="checkbox" id="s-act-${s.id}" ${s.is_active?'checked':''}></td>
+    <td><button class="btn" onclick="saveStall('${s.id}')">Simpan</button></td></tr>`).join('')}
+  </table></div>
+  <div class="card"><h3>Tambah gerai baru</h3><div class="row">
+    <input id="n-s-name" placeholder="Nama gerai"><input id="n-s-desc" placeholder="Penerangan">
+    <input id="n-s-phone" placeholder="Telefon"><input id="n-s-hours" placeholder="Waktu buka">
+    <input id="n-s-img" placeholder="URL gambar"></div>
+    <p><button class="btn" onclick="addStall()">Tambah gerai</button></p></div>`;
+}
+async function saveStall(id){
+  const g = k => $('#s-'+k+'-'+id);
+  try { await api('/api/admin/save', {action:'stall', id, name:g('name').value, description:g('desc').value,
+    contact_phone:g('phone').value, opening_hours:g('hours').value, image_url:g('img').value, is_active:g('act').checked});
+    msg('Gerai disimpan'); await reload(); } catch(e){ alert(e.message); }
+}
+async function addStall(){
+  try { await api('/api/admin/save', {action:'stall', name:$('#n-s-name').value, description:$('#n-s-desc').value,
+    contact_phone:$('#n-s-phone').value, opening_hours:$('#n-s-hours').value, image_url:$('#n-s-img').value});
+    await reload(); } catch(e){ alert(e.message); }
+}
+
+/* ---- PRODUCTS ---- */
+function renderProducts(){
+  const stallName = id => D.stalls.find(s => s.id === id)?.name || '';
+  $('#content').innerHTML = `<div class="card"><h3>Produk</h3><div id="flash"></div>
+  <table><tr><th>Gerai</th><th>Nama</th><th>Penerangan</th><th>Harga (RM)</th><th>Gambar (URL)</th><th>Ada stok</th><th>Aktif</th><th></th></tr>
+  ${D.products.map(p => `<tr>
+    <td>${esc(stallName(p.stall_id))}</td>
+    <td><input id="p-name-${p.id}" value="${esc(p.name)}"></td>
+    <td><input id="p-desc-${p.id}" value="${esc(p.description)}"></td>
+    <td><input id="p-price-${p.id}" value="${(p.price_cents/100).toFixed(2)}" style="width:90px"></td>
+    <td><input id="p-img-${p.id}" value="${esc(p.image_url)}"></td>
+    <td><input type="checkbox" id="p-av-${p.id}" ${p.is_available?'checked':''}></td>
+    <td><input type="checkbox" id="p-act-${p.id}" ${p.is_active?'checked':''}></td>
+    <td><button class="btn" onclick="saveProduct('${p.id}')">Simpan</button></td></tr>`).join('')}
+  </table></div>
+  <div class="card"><h3>Tambah produk baru</h3><div class="row">
+    <select id="n-p-stall">${D.stalls.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+    <input id="n-p-name" placeholder="Nama produk"><input id="n-p-desc" placeholder="Penerangan">
+    <input id="n-p-price" placeholder="Harga (RM)"><input id="n-p-img" placeholder="URL gambar"></div>
+    <p><button class="btn" onclick="addProduct()">Tambah produk</button></p></div>`;
+}
+const toCents = v => Math.round(parseFloat(String(v).replace(',', '.')) * 100);
+async function saveProduct(id){
+  const g = k => $('#p-'+k+'-'+id);
+  try { await api('/api/admin/save', {action:'product', id, name:g('name').value, description:g('desc').value,
+    price_cents:toCents(g('price').value), image_url:g('img').value, is_available:g('av').checked, is_active:g('act').checked});
+    msg('Produk disimpan'); await reload(); } catch(e){ alert(e.message); }
+}
+async function addProduct(){
+  try { await api('/api/admin/save', {action:'product', stall_id:$('#n-p-stall').value, name:$('#n-p-name').value,
+    description:$('#n-p-desc').value, price_cents:toCents($('#n-p-price').value), image_url:$('#n-p-img').value});
+    await reload(); } catch(e){ alert(e.message); }
+}
+
+/* ---- ADS ---- */
+function renderAds(){
+  $('#content').innerHTML = `<div class="card"><h3>Iklan</h3><div id="flash"></div>
+  <p class="muted">Iklan "pending" datang dari borang di <a href="/iklan.html">/iklan.html</a>. Luluskan untuk tayang.</p>
+  <table><tr><th>Syarikat</th><th>Iklan</th><th>Slot</th><th>Tarikh</th><th>Status</th><th></th></tr>
+  ${D.ads.map(a => `<tr>
+    <td>${esc(a.company_name)}<div class="muted">${esc(a.contact_email)} ${esc(a.contact_phone||'')}</div></td>
+    <td><b>${esc(a.headline)}</b><div class="muted">${esc(a.tagline||'')}</div></td>
+    <td>${esc(a.slot)}</td>
+    <td>${a.starts_on} → ${a.ends_on}</td>
+    <td><span class="pill">${a.status}</span></td>
+    <td><button class="btn" onclick="adStatus('${a.id}','approved')">Lulus</button>
+        <button class="btn g" onclick="adStatus('${a.id}','rejected')">Tolak</button></td></tr>`).join('') || `<tr><td colspan="6" class="muted">Tiada iklan lagi.</td></tr>`}
+  </table></div>`;
+}
+async function adStatus(id, status){
+  try { await api('/api/admin/save', {action:'ad_status', id, status}); await reload(); } catch(e){ alert(e.message); }
+}
+
+/* boot: if a session cookie exists, data loads; otherwise login is shown */
+reload().then(() => {}, () => showLogin());
+</script>
+</body>
+</html>

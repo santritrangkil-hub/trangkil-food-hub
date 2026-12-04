@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Takada Food Hub by Trangkil</title>
+<style>
+:root{--pink:#e11d6a;--pink-d:#be124f;--pale:#fdf0f5;--ink:#1d1d1f;--muted:#6e6e73;--bg:#f5f5f7;--line:#ececf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+.app{max-width:1280px;margin:20px auto;background:#fff;border-radius:24px;box-shadow:0 10px 40px rgba(0,0,0,.06);display:grid;grid-template-columns:230px 1fr;overflow:hidden;min-height:calc(100vh - 40px)}
+.side{border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:6px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px;line-height:1.2;padding:0 8px 18px}
+.logo i{font-style:normal;width:34px;height:34px;border-radius:10px;background:var(--pink);display:grid;place-items:center;font-size:18px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;background:none;border-radius:12px;font-size:14px;color:var(--muted);cursor:pointer;text-align:left}
+.nav:hover{background:var(--pale)}
+.nav.on{background:var(--pale);color:var(--pink);font-weight:600}
+.nav .cnt{margin-left:auto;background:var(--pink);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;display:none}
+.promo{margin-top:auto;background:var(--pale);border-radius:18px;padding:18px}
+.promo h4{margin:0 0 4px;font-size:15px}
+.promo p{margin:0 0 12px;font-size:12px;color:var(--muted);line-height:1.5}
+.side-link{display:block;margin-top:12px;font-size:12px;color:var(--muted);text-decoration:none;text-align:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-size:14px;font-weight:600;cursor:pointer;width:100%}
+.btn:hover{background:var(--pink-d)}
+.btn.ghost{background:#fff;color:var(--pink);border:1px solid var(--pink);width:auto;padding:9px 14px;font-size:13px}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;gap:14px;padding:18px 26px;border-bottom:1px solid var(--line)}
+.loc{font-size:13px;color:var(--muted);white-space:nowrap;padding:8px 12px;background:var(--bg);border-radius:20px}
+.loc b{color:var(--ink)}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:14px;padding:0 14px}
+.search input{flex:1;border:0;background:none;padding:12px 0;font-size:14px;outline:none}
+.iconbtn{position:relative;width:42px;height:42px;border-radius:50%;border:0;background:var(--bg);font-size:18px;cursor:pointer;flex:none}
+.iconbtn .badge{position:absolute;top:-2px;right:-2px;background:var(--pink);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;display:none}
+.avatar{width:42px;height:42px;border-radius:50%;background:var(--pale);color:var(--pink);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.content{padding:22px 26px 110px;overflow:hidden}
+.view{display:none}.view.on{display:block}
+.hero{background:linear-gradient(120deg,var(--pale) 0%,#fff 70%);border-radius:22px;padding:30px;display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;position:relative;overflow:hidden}
+.hero h1{margin:0;font-size:34px;line-height:1.15;font-weight:800}
+.hero h1 em{font-style:normal;color:var(--pink)}
+.hero p{color:var(--muted);font-size:14px;line-height:1.6;margin:12px 0 20px;max-width:380px}
+.hero .btn{width:auto;padding:12px 22px}
+.collage{position:relative;height:230px}
+.plate{position:absolute;width:150px;height:150px;border-radius:50%;background:#fff;box-shadow:0 12px 30px rgba(225,29,106,.15);display:grid;place-items:center;font-size:64px}
+.plate.a{right:0;top:0}.plate.b{left:20px;top:40px;width:130px;height:130px;font-size:54px}.plate.c{right:60px;bottom:0;width:110px;height:110px;font-size:44px}
+.deal{position:absolute;right:20px;bottom:10px;background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.08);font-size:12px;color:var(--muted);z-index:2;min-width:150px}
+.deal b{display:block;color:var(--ink);font-size:18px;margin-top:2px}
+.deal .hot{color:var(--pink);font-weight:600}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:28px 0 14px}
+.sec h2{margin:0;font-size:19px;font-weight:700}
+.sec a{font-size:13px;color:var(--pink);cursor:pointer;font-weight:600}
+.row{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 10px;text-align:center;cursor:pointer;transition:.15s}
+.cat:hover,.cat.on{border-color:var(--pink);box-shadow:0 6px 18px rgba(225,29,106,.12)}
+.emo{font-size:38px;width:72px;height:72px;margin:0 auto 10px;border-radius:50%;background:var(--pale);display:grid;place-items:center;overflow:hidden}
+.cat b{display:block;font-size:13px}
+.cat small{color:var(--muted);font-size:11px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column}
+.card .pic{height:110px;border-radius:14px;background:var(--pale);display:grid;place-items:center;font-size:52px;margin-bottom:12px;overflow:hidden}
+.pic img,.emo img{width:100%;height:100%;object-fit:cover}
+.card .name{font-weight:600;font-size:15px}
+.card .sub{font-size:12px;color:var(--muted);margin:3px 0 10px;line-height:1.4;min-height:34px}
+.card .last{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+.price{font-weight:700;color:var(--pink-d)}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:30px;height:30px;border-radius:50%;border:1px solid var(--pink);background:#fff;color:var(--pink);font-size:17px;cursor:pointer}
+.qty span{min-width:14px;text-align:center;font-weight:600}
+.add{width:32px;height:32px;border-radius:50%;border:0;background:var(--pink);color:#fff;font-size:20px;cursor:pointer}
+.arrows button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;margin-left:6px;font-size:18px}
+.slider{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.slider::-webkit-scrollbar{display:none}
+.slider > .card{flex:0 0 230px;scroll-snap-align:start}
+.adframe{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
+.adcard{position:relative;border-radius:18px;height:170px;padding:18px;color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none}
+.adcard .bgemo{position:absolute;right:8px;top:8px;font-size:84px;opacity:.9}
+.adcard small{font-size:10px;letter-spacing:.6px;text-transform:uppercase;opacity:.85}
+.adcard b{font-size:17px;line-height:1.2;margin-top:2px}
+.adcard span{font-size:12px;opacity:.9;margin-top:2px}
+.adcard.a{background:linear-gradient(135deg,#1e293b,#475569)}
+.adcard.b{background:linear-gradient(135deg,#e11d6a,#fb7185)}
+.adcard.c{background:linear-gradient(135deg,#78350f,#d97706)}
+.shop{margin-bottom:28px}
+.shop-head{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.shop-emo{font-size:26px;width:48px;height:48px;border-radius:14px;background:var(--pale);display:grid;place-items:center;flex:none}
+.shop-head h3{margin:0;font-size:18px}
+.shop-head small{color:var(--muted);font-size:12px}
+.empty{text-align:center;color:var(--muted);padding:40px 10px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:18px;align-items:start}
+.box{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.box h3{margin:0 0 10px;font-size:15px}
+.line{display:flex;justify-content:space-between;font-size:14px;padding:5px 0}
+.tot{display:flex;justify-content:space-between;font-weight:700;border-top:1px solid var(--line);margin-top:8px;padding-top:10px}
+.field{margin:10px 0}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+.field input,.lookup input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font-size:14px;outline:none}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-size:14px;cursor:pointer}
+.radio.on{border-color:var(--pink);background:var(--pale)}
+.radio small{color:var(--muted)}
+.err{color:var(--pink-d);font-size:13px;min-height:18px;margin-bottom:6px}
+.steps{display:flex;gap:6px;margin:10px 0}
+.steps div{flex:1;text-align:center;font-size:11px;padding:7px 2px;border-radius:9px;background:var(--bg);color:var(--muted)}
+.steps div.done{background:var(--pale);color:var(--pink-d);font-weight:700}
+.note{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.lookup{display:flex;gap:8px;margin-bottom:14px}
+.lookup input{flex:1}
+.lookup .btn{width:auto}
+.ft{text-align:center;padding:22px 18px 40px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);line-height:1.7}
+.ft b{color:var(--ink)}
+.ft .by{font-size:12px;margin-top:6px}
+.bottom{display:none}
+.bar{position:fixed;left:16px;right:16px;bottom:78px;background:var(--pink);color:#fff;padding:14px 18px;border-radius:16px;display:none;justify-content:space-between;align-items:center;cursor:pointer;font-weight:600;z-index:6;box-shadow:0 10px 30px rgba(225,29,106,.35)}
+.bar.show{display:flex}
+@media(max-width:1100px){.row{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){
+  body{background:#fff}
+  .app{grid-template-columns:1fr;margin:0;border-radius:0;box-shadow:none;min-height:100vh}
+  .side{display:none}.loc{display:none}
+  .top{padding:14px 16px}.content{padding:16px 16px 150px}
+  .hero{grid-template-columns:1fr;padding:22px}.hero h1{font-size:26px}
+  .collage{height:170px}.plate.a{width:120px;height:120px;font-size:50px}.plate.b{width:100px;height:100px;font-size:40px;left:10px}.plate.c{display:none}
+  .deal{right:0;bottom:0}
+  .row{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}
+  .adframe{grid-template-columns:1fr}
+  .bottom{display:flex;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:8px 6px 12px;z-index:7}
+  .bottom button{flex:1;border:0;background:none;color:var(--muted);font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  .bottom button.on{color:var(--pink);font-weight:600}
+  .bottom button span.ic{font-size:20px}
+  .ft{padding-bottom:96px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="logo"><i>☕</i>Takada Food Hub</div>
+    <button class="nav on" id="n-home" onclick="go('home')"><span>🏠</span>Utama</button>
+    <button class="nav" id="n-menu" onclick="go('menu')"><span>🍽️</span>Menu</button>
+    <button class="nav" id="n-cart" onclick="go('cart')"><span>🛒</span>Troli<span class="cnt" id="cartCnt"></span></button>
+    <button class="nav" id="n-track" onclick="go('track')"><span>🧾</span>Status Pesanan</button>
+    <div class="promo">
+      <h4>Lepak Malam, Kopi dan Makan-Makan</h4>
+      <p>Pesan dari 6 peniaga dalam satu troli. Setiap gerai terima sub-pesanan sendiri.</p>
+      <button class="btn" onclick="go('cart')">Pesan Sekarang</button>
+    </div>
+    <a class="side-link" href="/iklan.html">Nak iklan di sini? Daftar iklan →</a>
+  </aside>
+
+  <div class="main">
+    <div class="top">
+      <div class="loc">📍 <b>Night Market Takada</b>, Tawau</div>
+      <div class="search">🔍<input id="search" placeholder="Cari makanan, gerai..." oninput="query=this.value.toLowerCase();if(!isMenu())go('menu');renderMenu()"></div>
+      <button class="iconbtn" onclick="go('cart')">🛒<span class="badge" id="topBadge"></span></button>
+      <div class="avatar">TC</div>
+    </div>
+
+    <div class="content">
+      <section id="v-home" class="view on">
+        <div class="hero">
+          <div>
+            <h1>Makan Apa<br><em>Malam Ini?</em></h1>
+            <p>Kopi, makanan dan snek kegemaran anda. Semua dalam satu tempat, dari 6 peniaga Night Market Takada.</p>
+            <button class="btn" onclick="go('menu')">Pesan Sekarang →</button>
+          </div>
+          <div class="collage">
+            <div class="plate a">🍜</div><div class="plate b">🐟</div><div class="plate c">☕</div>
+            <div class="deal"><span class="hot">🔥 Night Market</span><b>6 Peniaga</b><span id="prodCount">— produk tersedia</span></div>
+          </div>
+        </div>
+
+        <div class="sec"><h2>Our Collab Hub</h2><a onclick="setFilter('all')">Lihat semua</a></div>
+        <div class="row" id="cats"></div>
+
+        <div class="sec"><h2>Produk Popular</h2><div class="arrows"><button onclick="slide(-1)">‹</button><button onclick="slide(1)">›</button></div></div>
+        <div class="slider" id="popRow"></div>
+
+        <div class="adframe" id="adFrame"></div>
+      </section>
+
+      <section id="v-menu" class="view">
+        <div id="grid"></div>
+      </section>
+
+      <section id="v-cart" class="view"><div id="cartBody"></div></section>
+
+      <section id="v-track" class="view">
+        <div class="lookup"><input id="lookup" placeholder="No. pesanan, contoh: TRK48213"><button class="btn" onclick="lookupOrder()">Cari</button></div>
+        <div id="trackBody"></div>
+      </section>
+    </div>
+
+    <footer class="ft">
+      <div><b>Food Stall Hub By Trangkil.</b></div>
+      <div>Coffee, Food &amp; Community - All in One Place.</div>
+      <div class="by">build : by Remy Buat Brand</div>
+    </footer>
+  </div>
+</div>
+
+<nav class="bottom">
+  <button class="on" id="b-home" onclick="go('home')"><span class="ic">🏠</span>Utama</button>
+  <button id="b-menu" onclick="go('menu')"><span class="ic">🍽️</span>Menu</button>
+  <button id="b-cart" onclick="go('cart')"><span class="ic">🛒</span>Troli</button>
+  <button id="b-track" onclick="go('track')"><span class="ic">🧾</span>Pesanan</button>
+</nav>
+<div class="bar" id="bar" onclick="go('cart')"><span id="barCount"></span><span id="barTotal"></span></div>
+
+<script>
+const EMO = {'trangkil-coffee':'☕','gerai-tom-yam':'🍲','resto-aniez':'🍚','gerai-mie-gacoan':'🍜','putri-yum-yum':'🍟','ikan-bakar-efc':'🐟'};
+const STATUS = ['diterima','sedang_disediakan','siap','diambil'];
+const STATUS_LABEL = {diterima:'Diterima',sedang_disediakan:'Sedang disediakan',siap:'Siap',diambil:'Diambil',dibatalkan:'Dibatalkan'};
+const DEFAULT_ADS = [
+  {slot:'home_1',company_name:'Maxim',headline:'Maxim',tagline:'Travel Anywhere',emo:'🚗',cls:'a'},
+  {slot:'home_2',company_name:'Remy Buat Brand',headline:'Remy Buat Brand',tagline:'Bina Brand Kekal Di Hati',emo:'🎨',cls:'b'},
+  {slot:'home_3',company_name:'Tranquil Lab’O',headline:'Tranquil Lab’O',tagline:'Fresh & Specialty Coffee',emo:'☕',cls:'c'}
+];
+
+let STALLS = {};     // slug -> {name, desc}
+let PRODUCTS = [];   // {id, stall, name, desc, price (RM), available, img}
+let ADS = [];
+let cart = {};       // productId -> qty
+let filter = 'all', query = '';
+let trackNo = null, trackTimer = null;
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => 'RM ' + Number(n).toFixed(2);
+const isMenu = () => $('#v-menu').classList.contains('on');
+const visual = (emo, img, alt) => img ? `<img src="${esc(img)}" alt="${esc(alt)}">` : esc(emo || '🍽️');
+
+/* ---------- DATA ---------- */
+async function loadMenu(){
+  const r = await fetch('/api/menu');
+  const d = await r.json();
+  STALLS = Object.fromEntries(d.stalls.map(s => [s.slug, {name:s.name, desc:s.description||'', img:s.image_url, phone:s.contact_phone, hours:s.opening_hours}]));
+  PRODUCTS = d.products.map(p => ({id:p.id, stall:p.stall, name:p.name, desc:p.description||'', price:p.price_cents/100, available:p.is_available, img:p.image_url}));
+  $('#prodCount').textContent = PRODUCTS.filter(p => p.available).length + ' produk tersedia';
+}
+async function loadAds(){
+  try { const r = await fetch('/api/ads'); ADS = (await r.json()).ads; } catch(e){ ADS = []; }
+  renderAds();
+}
+const PRODUCT = id => PRODUCTS.find(p => p.id === id);
+
+/* ---------- NAV ---------- */
+function go(view){
+  ['home','menu','cart','track'].forEach(v => {
+    $('#v-'+v).classList.toggle('on', v === view);
+    $('#n-'+v).classList.toggle('on', v === view);
+    $('#b-'+v).classList.toggle('on', v === view);
+  });
+  if (view === 'menu') renderMenu();
+  if (view === 'cart') renderCart();
+  if (view === 'track') renderTrack();
+  if (view !== 'track' && trackTimer) { clearInterval(trackTimer); trackTimer = null; }
+  updateBar();
+  window.scrollTo(0,0);
+}
+function setFilter(id){ filter = id; go('menu'); }
+
+/* ---------- HOME ---------- */
+function renderHome(){
+  $('#cats').innerHTML = Object.keys(STALLS).map(slug => {
+    const n = PRODUCTS.filter(p => p.stall === slug && p.available).length;
+    return `<div class="cat ${filter===slug?'on':''}" onclick="setFilter('${slug}')">
+      <div class="emo">${visual(EMO[slug], STALLS[slug].img, STALLS[slug].name)}</div>
+      <b>${esc(STALLS[slug].name)}</b><small>${n} produk</small></div>`;
+  }).join('');
+  const picks = Object.keys(STALLS).map(slug => PRODUCTS.find(p => p.stall === slug)).filter(Boolean);
+  $('#popRow').innerHTML = picks.map(p => card(p)).join('');
+}
+function renderAds(){
+  $('#adFrame').innerHTML = DEFAULT_ADS.map(d => {
+    const ad = ADS.find(a => a.slot === d.slot);
+    if (ad) return `<a class="adcard ${d.cls}" href="${esc(ad.target_url||'#')}" target="_blank" rel="noopener"><div class="bgemo">${ad.image_url?'':'📢'}</div>
+      ${ad.image_url?`<img src="${esc(ad.image_url)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`:''}
+      <small>Iklan</small><b>${esc(ad.headline)}</b><span>${esc(ad.tagline||ad.company_name)}</span></a>`;
+    return `<div class="adcard ${d.cls}"><div class="bgemo">${d.emo}</div><small>Iklan</small><b>${esc(d.headline)}</b><span>${esc(d.tagline)}</span></div>`;
+  }).join('');
+}
+function slide(d){ $('#popRow').scrollBy({left: d*250, behavior:'smooth'}); }
+
+/* ---------- PRODUCT CARDS ---------- */
+function card(p){
+  const q = cart[p.id] || 0;
+  const ctrl = !p.available ? `<span class="sub">Habis</span>`
+    : q ? `<div class="qty"><button onclick="changeQty('${p.id}',-1)">−</button><span>${q}</span><button onclick="changeQty('${p.id}',1)">+</button></div>`
+    : `<button class="add" title="Tambah" onclick="changeQty('${p.id}',1)">+</button>`;
+  return `<div class="card"><div class="pic">${visual(EMO[p.stall], p.img, p.name)}</div>
+    <div class="name">${esc(p.name)}</div>
+    <div class="sub">${esc(STALLS[p.stall]?.name)} · ${esc(p.desc)}</div>
+    <div class="last"><span class="price">${money(p.price)}</span>${ctrl}</div></div>`;
+}
+function renderMenu(){
+  const list = PRODUCTS.filter(p => (filter==='all'||p.stall===filter) && (!query || (p.name+' '+p.desc+' '+STALLS[p.stall]?.name).toLowerCase().includes(query)));
+  const stallIds = filter === 'all' ? Object.keys(STALLS) : [filter];
+  $('#grid').innerHTML = stallIds.map(slug => {
+    const items = list.filter(p => p.stall === slug);
+    if (!items.length) return '';
+    return `<div class="shop"><div class="shop-head"><span class="shop-emo">${EMO[slug]||'🍽️'}</span>
+      <div><h3>${esc(STALLS[slug].name)}</h3><small>${esc(STALLS[slug].desc)} · ${items.length} produk</small></div></div>
+      <div class="grid">${items.map(card).join('')}</div></div>`;
+  }).join('') || `<div class="empty">Tiada produk dijumpai.</div>`;
+  renderHome();
+}
+function changeQty(id, d){
+  cart[id] = (cart[id]||0) + d;
+  if (cart[id] <= 0) delete cart[id];
+  if (isMenu()) renderMenu(); else renderHome();
+  if ($('#v-cart').classList.contains('on')) renderCart();
+  updateBar();
+}
+function updateBar(){
+  const count = Object.values(cart).reduce((a,b)=>a+b,0);
+  const groups = groupCart();
+  const total = groups.reduce((a,g)=>a+g.total,0);
+  $('#barCount').textContent = count + ' item · ' + groups.length + ' gerai';
+  $('#barTotal').textContent = money(total) + '  →';
+  $('#bar').classList.toggle('show', count>0 && !$('#v-cart').classList.contains('on') && window.innerWidth<=900);
+  $('#cartCnt').style.display = count ? 'inline' : 'none'; $('#cartCnt').textContent = count;
+  $('#topBadge').style.display = count ? 'block' : 'none'; $('#topBadge').textContent = count;
+}
+
+/* ---------- CART ---------- */
+function groupCart(){
+  const groups = {};
+  Object.entries(cart).forEach(([id, qty]) => {
+    const p = PRODUCT(id); if (!p) return;
+    (groups[p.stall] ||= {stall:p.stall, lines:[], total:0});
+    groups[p.stall].lines.push({name:p.name, qty, sub:p.price*qty});
+    groups[p.stall].total += p.price*qty;
+  });
+  return Object.values(groups);
+}
+function renderCart(){
+  const groups = groupCart();
+  if (!groups.length){
+    $('#cartBody').innerHTML = `<div class="box empty">Troli anda kosong.<br><br><button class="btn ghost" onclick="go('menu')">Pilih makanan</button></div>`;
+    return;
+  }
+  const total = groups.reduce((a,g)=>a+g.total,0);
+  const subs = groups.map((g,i) => `<div class="box"><h3>Sub-pesanan ${i+1} · ${esc(STALLS[g.stall].name)}</h3>
+    ${g.lines.map(l => `<div class="line"><span>${l.qty}× ${esc(l.name)}</span><span>${money(l.sub)}</span></div>`).join('')}
+    <div class="tot"><span>Jumlah gerai</span><span>${money(g.total)}</span></div></div>`).join('');
+  $('#cartBody').innerHTML = `<div class="sec" style="margin-top:0"><h2>Troli Anda</h2></div>
+  <div class="two"><div>${subs}</div><div>
+    <div class="box"><h3>Maklumat pelanggan</h3>
+      <div class="field"><label>Nama</label><input id="cName" placeholder="Nama anda"></div>
+      <div class="field"><label>No. telefon</label><input id="cPhone" placeholder="Contoh: 0123456789"></div></div>
+    <div class="box"><h3>Cara pembayaran</h3>
+      <label class="radio on" onclick="pick(this)"><input type="radio" name="pay" value="counter" checked style="margin-top:3px"><span><b>Bayar di kaunter</b><br><small>Bayar apabila mengambil makanan</small></span></label>
+      <label class="radio" onclick="pick(this)"><input type="radio" name="pay" value="online" style="margin-top:3px"><span><b>Online (FPX / DuitNow)</b><br><small>Belum tersedia — pilih kaunter</small></span></label></div>
+    <div class="box"><div class="tot" style="border:0;margin:0 0 12px;font-size:16px"><span>Jumlah keseluruhan</span><span>${money(total)}</span></div>
+      <div class="err" id="err"></div>
+      <button class="btn" id="placeBtn" onclick="checkout()">Buat Pesanan</button>
+      <p class="note">Pesanan dihantar terus ke setiap gerai.</p></div>
+  </div></div>`;
+}
+function pick(el){
+  document.querySelectorAll('.radio').forEach(r => r.classList.remove('on'));
+  el.classList.add('on'); el.querySelector('input').checked = true;
+}
+async function checkout(){
+  const name = $('#cName').value.trim(), phone = $('#cPhone').value.trim();
+  if (!name || !/^[0-9+\-\s]{7,}$/.test(phone)) { $('#err').textContent = 'Sila isi nama dan no. telefon yang sah.'; return; }
+  const btn = $('#placeBtn'); btn.disabled = true; btn.textContent = 'Menghantar...';
+  const lines = Object.entries(cart).map(([productId, qty]) => ({productId, qty}));
+  const r = await fetch('/api/orders', {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, phone, payment: document.querySelector('input[name=pay]:checked').value, lines})});
+  const d = await r.json();
+  if (!r.ok) { $('#err').textContent = d.error || 'Ralat. Cuba lagi.'; btn.disabled = false; btn.textContent = 'Buat Pesanan'; return; }
+  cart = {};
+  trackNo = d.order_no;
+  go('track');
+}
+
+/* ---------- TRACKING (live refresh) ---------- */
+async function lookupOrder(){ trackNo = $('#lookup').value.trim().toUpperCase(); renderTrack(); }
+async function renderTrack(){
+  if (!trackNo) { $('#trackBody').innerHTML = `<div class="box empty">Masukkan no. pesanan untuk lihat statusnya.</div>`; return; }
+  const r = await fetch('/api/orders?no=' + encodeURIComponent(trackNo));
+  if (!r.ok) { $('#trackBody').innerHTML = `<div class="box empty">Pesanan tidak dijumpai.</div>`; return; }
+  const {order, subs} = await r.json();
+  $('#lookup').value = order.order_no;
+  $('#trackBody').innerHTML = `<div class="box"><h3>No. pesanan ${esc(order.order_no)}</h3>
+    <div style="font-size:13px;color:var(--muted)">${esc(order.customer_name)} · ${esc(order.payment_method==='counter'?'Bayar di kaunter':'Online')} · ${esc(order.payment_status)}</div>
+    <div class="tot"><span>Jumlah</span><span>${money(order.total_cents/100)}</span></div></div>
+    <div class="two">${subs.map(s => `<div class="box"><h3>${esc(s.stall)}</h3>
+      <div style="font-size:13px;color:var(--muted)">${s.items.map(i => i.qty+'× '+esc(i.product_name)).join(', ')}</div>
+      <div class="steps">${STATUS.map((t,k)=>`<div class="${k<=STATUS.indexOf(s.status)?'done':''}">${STATUS_LABEL[t]}</div>`).join('')}</div>
+      ${s.status==='diambil'?'<b style="color:var(--pink-d)">Sudah diambil ✓</b>':s.status==='siap'?'<b style="color:var(--pink-d)">Sedia untuk diambil ✓</b>':''}</div>`).join('')}</div>
+    <p class="note">Status dikemas kini secara automatik.</p>`;
+  if (!trackTimer) trackTimer = setInterval(() => { if ($('#v-track').classList.contains('on')) renderTrack(); }, 15000);
+}
+
+loadMenu().then(() => { renderHome(); renderMenu(); updateBar(); });
+loadAds();
+</script>
+</body>
+</html>

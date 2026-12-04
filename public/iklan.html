@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pasang Iklan · Takada Food Hub</title>
+<style>
+:root{--pink:#e11d6a;--pale:#fdf0f5;--ink:#1d1d1f;--muted:#6e6e73;--bg:#f5f5f7;--line:#ececf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+main{max-width:620px;margin:30px auto;padding:0 16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px}
+h1{margin:0 0 4px;font-size:22px}
+p.sub{margin:0 0 18px;color:var(--muted);font-size:14px;line-height:1.5}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:var(--pink);color:#fff;font-size:15px;font-weight:600;cursor:pointer}
+.msg{font-size:13px;min-height:18px;margin-top:10px;color:#be124f}
+.done{text-align:center;padding:20px 0}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <div class="card" id="formCard">
+    <h1>Pasang iklan di Takada Food Hub</h1>
+    <p class="sub">Iklan anda akan dipaparkan di halaman utama selepas diluluskan oleh pihak Trangkil.</p>
+    <div class="field"><label>Nama syarikat *</label><input id="company"></div>
+    <div class="two">
+      <div class="field"><label>Nama pihak dihubungi</label><input id="cname"></div>
+      <div class="field"><label>Telefon</label><input id="phone"></div>
+    </div>
+    <div class="field"><label>Email *</label><input id="email" type="email"></div>
+    <div class="field"><label>Tajuk iklan *</label><input id="headline" maxlength="120"></div>
+    <div class="field"><label>Ayat pendek</label><input id="tagline" maxlength="120"></div>
+    <div class="field"><label>URL gambar (pilihan)</label><input id="image" placeholder="https://..."></div>
+    <div class="field"><label>Pautan bila diklik (pilihan)</label><input id="target" placeholder="https://..."></div>
+    <div class="two">
+      <div class="field"><label>Slot *</label>
+        <select id="slot"><option value="home_1">Iklan 1 (kiri)</option><option value="home_2">Iklan 2 (tengah)</option><option value="home_3">Iklan 3 (kanan)</option></select></div>
+      <div class="field"><label>Tarikh mula *</label><input id="starts" type="date"></div>
+    </div>
+    <div class="field"><label>Tarikh tamat *</label><input id="ends" type="date"></div>
+    <button class="btn" onclick="submitAd()">Hantar permohonan</button>
+    <p class="msg" id="msg"></p>
+  </div>
+</main>
+<script>
+async function submitAd(){
+  const v = id => document.getElementById(id).value.trim();
+  const body = {company_name:v('company'), contact_name:v('cname'), contact_phone:v('phone'), contact_email:v('email'),
+    headline:v('headline'), tagline:v('tagline'), image_url:v('image'), target_url:v('target'),
+    slot:v('slot'), starts_on:v('starts'), ends_on:v('ends')};
+  if (!body.company_name || !body.contact_email || !body.headline || !body.starts_on || !body.ends_on) {
+    document.getElementById('msg').textContent = 'Sila isi ruangan bertanda *.'; return;
+  }
+  const r = await fetch('/api/ads', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const d = await r.json();
+  if (!r.ok) { document.getElementById('msg').textContent = d.error || 'Ralat. Cuba lagi.'; return; }
+  document.getElementById('formCard').innerHTML = `<div class="done"><h1>Terima kasih!</h1><p class="sub">Permohonan anda telah diterima. Kami akan hubungi anda melalui email.</p><a href="/">← Kembali ke laman utama</a></div>`;
+}
+</script>
+</body>
+</html>
