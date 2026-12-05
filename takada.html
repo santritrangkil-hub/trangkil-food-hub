@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Makanan Night Market Takada, Tawau | Takada Food Hub</title>
+<meta name="description" content="Pesan makanan dan minuman dari 6 peniaga Night Market Takada, Tawau. Kopi, tom yam, mi, ikan bakar dan snek dalam satu troli. Ambil di gerai.">
+<meta name="keywords" content="night market takada tawau, makanan tawau, kopi tawau, food stall tawau, takeaway tawau">
+<link rel="canonical" href="https://trangkil-food-hub.vercel.app/takada">
+<meta property="og:title" content="Makanan Night Market Takada, Tawau">
+<meta property="og:description" content="Pesan dari 6 peniaga Night Market Takada dalam satu troli.">
+<meta property="og:type" content="website">
+<style>
+:root{--pink:#e11d6a;--pale:#fdf0f5;--ink:#1d1d1f;--muted:#6e6e73;--line:#ececf0}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff}
+header{padding:28px 20px;background:linear-gradient(120deg,var(--pale),#fff);text-align:center}
+header h1{margin:0 0 8px;font-size:26px}
+header p{margin:0 auto 16px;color:var(--muted);max-width:560px;line-height:1.6}
+.cta{display:inline-block;background:var(--pink);color:#fff;text-decoration:none;padding:12px 22px;border-radius:12px;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:20px}
+.stall{border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.stall h2{margin:0 0 4px;font-size:18px}
+.stall p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.stall li{font-size:14px;line-height:1.8}
+.stall ul{margin:0;padding-left:18px}
+.price{color:var(--pink);font-weight:600}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Makanan Night Market Takada, Tawau</h1>
+  <p>Pesan dari 6 peniaga Night Market Takada dalam satu troli. Setiap gerai menyediakan pesanan anda, kemudian anda ambil di gerai.</p>
+  <a class="cta" href="/">Pesan sekarang</a>
+</header>
+
+<main>
+  <h2>Peniaga di Night Market Takada</h2>
+  <!-- Static names so search engines can read them; menu is filled from the live database below -->
+  <section id="stalls">
+    <div class="stall"><h2>Trangkil Coffee</h2><p>Kopi, matcha dan minuman</p></div>
+    <div class="stall"><h2>Gerai Tom Yam</h2><p>Tom yum panas pelbagai pilihan</p></div>
+    <div class="stall"><h2>Resto Aniez</h2><p>Nasi lalap, ayam penyet dan sup</p></div>
+    <div class="stall"><h2>Gerai Mie Gacoan</h2><p>Mi pedas dan ayam goreng</p></div>
+    <div class="stall"><h2>Putri Yum Yum</h2><p>Pilihan snek untuk dikongsi</p></div>
+    <div class="stall"><h2>Ikan Bakar EFC</h2><p>Set ikan bakar bersama nasi</p></div>
+  </section>
+</main>
+
+<footer>Takada Food Hub · Night Market Takada, Tawau · Coffee, Food &amp; Community</footer>
+
+<script>
+// Replace the static list with the live menu (prices and availability)
+fetch('/api/menu').then(r => r.json()).then(d => {
+  const box = document.getElementById('stalls');
+  box.innerHTML = d.stalls.map(s => {
+    const items = d.products.filter(p => p.stall === s.slug && p.is_available);
+    const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    return `<div class="stall"><h2>${esc(s.name)}</h2><p>${esc(s.description)}</p>
+      <ul>${items.map(i => `<li>${esc(i.name)} <span class="price">RM ${(i.price_cents/100).toFixed(2)}</span></li>`).join('')}</ul></div>`;
+  }).join('');
+}).catch(() => {});
+</script>
+</body>
+</html>
