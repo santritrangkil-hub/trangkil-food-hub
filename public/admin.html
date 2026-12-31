@@ -30,6 +30,16 @@ input,select,textarea{padding:8px;border:1px solid var(--line);border-radius:8px
 #login{max-width:340px;margin:80px auto}
 .msg{color:#be124f;font-size:13px;min-height:18px}
 .ok{color:#15803d;font-size:13px}
+/* calmer look, and orders as cards that fit a phone */
+header{background:#fff;color:var(--ink);border-bottom:1px solid #e2dfe3}header b{font-size:16px}header button{background:#fff;color:var(--ink);border:1px solid #dcd8dd;min-height:40px}
+main{margin-top:16px}nav{gap:4px;border-bottom:1px solid #e2dfe3;padding-bottom:12px}nav button{border:0;background:none;min-height:42px;border-radius:8px;font-size:15px;color:#55525a}nav button:hover{background:#fff}nav button.on{background:var(--pink);color:#fff;font-weight:600}nav button.g{margin-left:auto;border:0!important}
+.card{border-color:#e2dfe3;border-radius:16px;padding:20px}.card h3{font-size:18px}.muted{font-size:13px;color:#5f5c64}table{font-size:14px}.btn{min-height:40px}input,select,textarea{font-size:14px;min-height:40px;border-color:#d5d1d7}input[type=checkbox]{min-height:0;width:20px;height:20px;accent-color:var(--pink)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.ords{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));margin-top:12px}.ord{background:#fff;border:1px solid #e2dfe3;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.ord-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.ord-h b{font-size:16px}.ord-t{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ord-s{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;font-size:15px;padding-top:12px;border-top:1px solid #ebe8ec}.ord-s .muted{font-variant-numeric:tabular-nums}.ord-s select{grid-column:1/-1}.ord-p{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:auto;padding-top:12px;border-top:1px solid #ebe8ec}
+select.st{font-weight:600;border-color:transparent;background-color:#f1eff2}select.st-diterima,select.st-pending,select.st-unpaid,select.st-sedang_disediakan{background-color:#fef3c7;color:#854d00}select.st-siap{background-color:#e4daf7;color:#5b16a8}select.st-diambil,select.st-paid{background-color:#e2f6e9;color:#187a33}select.st-dibatalkan,select.st-failed{background-color:#ffe6e7;color:#b3222a}
+@media(max-width:700px){.card{overflow-x:auto;padding:16px}nav{flex-wrap:nowrap;overflow-x:auto}nav button{white-space:nowrap;padding:9px 12px}}
 </style>
 </head>
 <body>
@@ -82,7 +92,7 @@ async function logout(){ await api('/api/admin/login', {logout:true}); showLogin
 
 async function start(){ showApp(); await reload(); }
 async function reload(){
-  try { D = await api('/api/admin/data'); render(); }
+  try { D = await api('/api/admin/data'); showApp(); render(); }
   catch(e){ if (!String(e.message).includes('Sesi')) alert(e.message); }
 }
 function tab(t){
@@ -98,20 +108,15 @@ function render(){
 
 /* ---- ORDERS ---- */
 function renderOrders(){
-  $('#content').innerHTML = `<div class="card"><h3>Pesanan terkini</h3><div id="flash"></div>
-  <table><tr><th>No.</th><th>Pelanggan</th><th>Gerai & status</th><th>Jumlah</th><th>Bayaran</th></tr>
-  ${D.orders.map(o => `<tr>
-    <td><b>${esc(o.order_no)}</b><div class="muted">${new Date(o.created_at).toLocaleString('ms-MY')}</div></td>
-    <td>${esc(o.customer_name)}<div class="muted">${esc(o.customer_phone)}</div></td>
-    <td>${o.subs.map(s => `<div style="margin-bottom:6px">${esc(s.stall)}
-      <select class="s" onchange="subStatus('${s.id}',this.value)">${SUB_OPTS(s.status)}</select>
-      <span class="muted">${rm(s.subtotal_cents)}</span></div>`).join('')}</td>
-    <td>${rm(o.total_cents)}</td>
-    <td><select class="s" onchange="payStatus('${o.id}',this.value)">
-      ${['unpaid','paid','failed','refunded'].map(p => `<option ${p===o.payment_status?'selected':''} value="${p}">${p}</option>`).join('')}</select>
-      <div class="muted">${o.payment_method==='counter'?'Kaunter':'Online'}</div></td>
-  </tr>`).join('') || `<tr><td colspan="5" class="muted">Tiada pesanan lagi.</td></tr>`}
-  </table></div>`;
+  $('#content').innerHTML = `<h3 style="margin:0;font-size:18px">Pesanan terkini</h3><div id="flash"></div>
+  ${D.orders.length ? `<div class="ords">${D.orders.map(o => `<article class="ord">
+    <div class="ord-h"><div><b>${esc(o.customer_name)}</b><div class="muted">${esc(o.customer_phone)}</div><div class="muted">${esc(o.order_no)} · ${new Date(o.created_at).toLocaleString('ms-MY')}</div></div>
+      <div class="ord-t">${rm(o.total_cents)}</div></div>
+    ${o.subs.map(s => `<div class="ord-s"><span>${esc(s.stall)}</span><span class="muted">${rm(s.subtotal_cents)}</span>
+      <select class="st st-${esc(s.status)}" aria-label="Status ${esc(s.stall)}" onchange="this.className='st st-'+this.value;subStatus('${s.id}',this.value)">${SUB_OPTS(s.status)}</select></div>`).join('')}
+    <div class="ord-p"><span>Bayaran <span class="muted">${o.payment_method==='counter'?'Kaunter':'Online'}</span></span><select class="s st st-${esc(o.payment_status)}" aria-label="Bayaran" onchange="this.className='s st st-'+this.value;payStatus('${o.id}',this.value)">
+      ${['unpaid','paid','failed','refunded'].map(p => `<option ${p===o.payment_status?'selected':''} value="${p}">${p}</option>`).join('')}</select></div>
+  </article>`).join('')}</div>` : `<div class="card muted" style="margin-top:12px">Tiada pesanan lagi.</div>`}`;
 }
 async function subStatus(id, status){ try { await api('/api/admin/save', {action:'sub_status', id, status}); msg('Status dikemas kini'); } catch(e){ alert(e.message); } }
 async function payStatus(id, status){ try { await api('/api/admin/save', {action:'payment_status', id, status}); msg('Bayaran dikemas kini'); } catch(e){ alert(e.message); } }
